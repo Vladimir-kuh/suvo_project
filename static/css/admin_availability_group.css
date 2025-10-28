@@ -1,0 +1,288 @@
+.specific-dates-container {
+    margin-top: 20px;
+}
+
+.specific-dates-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.add-date-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.add-date-btn:hover {
+    background-color: #0056b3;
+}
+
+.dates-list {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.date-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    background-color: #f9f9f9;
+}
+
+.date-item:last-child {
+    border-bottom: none;
+}
+
+.date-inputs {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    align-items: center;
+}
+
+.date-field {
+    width: 120px;
+}
+
+.time-range-field {
+    width: 200px;
+}
+
+.reason-field {
+    flex: 1;
+    min-width: 200px;
+}
+
+.remove-date-btn {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.remove-date-btn:hover {
+    background-color: #c82333;
+}
+
+.date-item input, .date-item select {
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 14px;
+}
+
+.date-item select {
+    width: 150px;
+}
+
+.date-item input[type="checkbox"] {
+    width: auto;
+    margin-right: 5px;
+}
+
+.date-item label {
+    display: inline-block;
+    margin-right: 5px;
+    font-weight: normal;
+    font-size: 14px;
+}
+
+.time-slots-container {
+    margin-top: 10px;
+    padding-left: 20px;
+}
+
+.time-slot-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.time-slot-item input {
+    width: 80px;
+    margin-right: 5px;
+}
+
+.add-time-slot-btn {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 2px 6px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.remove-time-slot-btn {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 2px 6px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 5px;
+}
+
+.no-dates-message {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+    font-style: italic;
+}
+
+.help-text {
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
+}
+
+.daily-schedule-container {
+    margin-top: 30px;
+}
+
+.daily-schedule-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.add-weekday-btn {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.add-weekday-btn:hover {
+    background-color: #218838;
+}
+
+.weekdays-list {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.weekday-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    background-color: #f9f9f9;
+}
+
+.weekday-item:last-child {
+    border-bottom: none;
+}
+
+.weekday-inputs {
+    display: flex;
+    gap: 15px;
+    flex: 1;
+    align-items: center;
+}
+
+.weekday-select {
+    width: 140px;
+    padding: 6px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 14px;
+}
+
+.weekday-slots-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.weekday-slots-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.slot-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.slot-item input {
+    width: 80px;
+    padding: 4px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 14px;
+}
+
+.add-slot-btn {
+    background-color: #17a2b8;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.add-slot-btn:hover {
+    background-color: #138496;
+}
+
+.remove-slot-btn {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.remove-slot-btn:hover {
+    background-color: #c82333;
+}
+
+.remove-weekday-btn {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-left: 15px;
+}
+
+.remove-weekday-btn:hover {
+    background-color: #c82333;
+}
+
+.no-weekdays-message {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+    font-style: italic;
+}

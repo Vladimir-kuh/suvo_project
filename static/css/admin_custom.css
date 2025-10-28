@@ -1,0 +1,322 @@
+/*
+ * SUVO - Custom Django Admin Styles
+ * Version: 1.0
+ * Author: Kilo Code
+ *
+ * --- TABLE OF CONTENTS ---
+ * 1. Global & Typography
+ * 2. Login Page
+ * 3. Header & Navigation
+ * 4. Dashboard (App & Model Lists)
+ * 5. Changelist (Tables, Filters, Search)
+ * 6. Changeform (Forms, Fields, Buttons)
+ * 7. Miscellaneous Components (Breadcrumbs, Pagination, etc.)
+ */
+
+/* 1. GLOBAL & TYPOGRAPHY */
+body {
+    --primary: #EC1C24 !important;
+    --secondary: #D41A22 !important; /* Slightly darker for hover */
+    --accent: #EC1C24 !important;
+    --primary-fg: #fff !important;
+
+    --body-fg: #333333 !important;
+    --body-bg: #F5F5F5 !important;
+    --body-quiet-color: #666 !important;
+    --body-loud-color: #000 !important;
+
+    --header-color: #333333 !important;
+    --header-bg: #FFFFFF !important;
+    --header-link-color: #333333 !important;
+
+    --breadcrumbs-fg: #555 !important;
+    --breadcrumbs-link-fg: var(--primary) !important;
+    --breadcrumbs-bg: #f8f8f8 !important;
+
+    --link-fg: #EC1C24 !important;
+    --link-hover-color: #D41A22 !important;
+    --link-selected-fg: #B31018 !important;
+
+    --hairline-color: #e0e0e0 !important;
+    --border-color: #ccc !important;
+
+    --error-fg: #ba2121 !important;
+    --message-success-bg: #eafaea !important;
+    --message-warning-bg: #fff9e8 !important;
+    --message-error-bg: #ffe8e8 !important;
+
+    --darkened-bg: #f8f8f8 !important; /* For inline header */
+    --selected-bg: #FDE8E8 !important; /* Lighter red for selected rows */
+    --selected-row: #FDE8E8 !important;
+
+    --button-fg: #ffffff !important;
+    --button-bg: var(--primary) !important;
+    --button-hover-bg: var(--secondary) !important;
+    --default-button-fg: #ffffff !important;
+    --default-button-bg: var(--primary) !important;
+    --default-button-hover-bg: var(--secondary) !important;
+
+    --module-bg: #FFFFFF !important;
+    --module-fg: var(--body-fg) !important;
+    --module-header-fg: var(--primary) !important;
+    --module-header-bg: #f8f9fa !important;
+    --module-border-color: #e0e0e0 !important;
+
+    --font-family-primary: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+body, html {
+    font-family: var(--font-family-primary);
+    background-color: var(--body-bg);
+    color: #333;
+}
+
+a {
+    color: var(--link-color);
+}
+
+a:hover {
+    color: var(--link-hover-color);
+}
+
+/* 2. LOGIN PAGE */
+.login {
+    background: var(--body-bg);
+}
+.login #header {
+    background: var(--primary);
+    color: #fff;
+    padding: 20px;
+}
+.login #header h1 a {
+    color: #fff;
+}
+.login #content {
+    padding: 40px;
+}
+.login .form-row {
+    padding: 10px 0;
+}
+.login .submit-row {
+    padding: 15px 0;
+}
+.login input[type="submit"] {
+    background: var(--primary);
+    border-radius: 5px;
+    padding: 12px 25px;
+    font-size: 16px;
+    border: none;
+    transition: background-color 0.3s;
+}
+.login input[type="submit"]:hover {
+    background: var(--primary-dark);
+}
+
+/* 3. HEADER & NAVIGATION */
+#header {
+    background: var(--header-bg);
+    color: var(--header-link-color);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    border-bottom: 1px solid var(--border-color);
+}
+
+#header a:link, #header a:visited {
+    color: var(--header-link-color);
+    height: 60px;
+}
+
+#branding h1, #branding h1 a:link, #branding h1 a:visited {
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 24px;
+}
+
+#nav-sidebar {
+    background: #fff;
+    border-right: 1px solid var(--hairline-color);
+    padding-top: 20px;
+}
+
+.nav-item.active {
+    background-color: var(--selected-bg);
+    border-left: 4px solid var(--primary);
+}
+
+.nav-item.active .nav-link {
+    color: var(--primary);
+    font-weight: bold;
+}
+
+#user-tools {
+    font-size: 14px;
+}
+
+div.breadcrumbs {
+    background: #f8f8f8;
+    padding: 12px 20px;
+    border: none;
+    border-bottom: 1px solid var(--border-color);
+    color: #555;
+}
+
+/* 4. DASHBOARD */
+.module {
+    background: var(--module-bg);
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+.module h2, .module caption {
+    background: #f8f9fa;
+    color: var(--primary);
+    border-bottom: 1px solid var(--border-color);
+    font-weight: 700;
+    font-size: 18px;
+    padding: 15px 20px;
+}
+.module .module-content {
+    padding: 20px;
+}
+.module table {
+    width: 100%;
+}
+.module th, .module td {
+    padding: 10px 5px;
+}
+
+/* 5. CHANGELIST (TABLES, FILTERS, SEARCH) */
+#changelist-filter {
+    background: var(--module-bg);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+#changelist-filter h2 {
+    font-size: 18px;
+    padding: 15px 20px;
+    color: var(--primary);
+    background: #f8f9fa;
+    border-bottom: 1px solid var(--border-color);
+}
+#changelist-filter h3 {
+    font-size: 14px;
+    color: #333;
+    font-weight: 500;
+}
+#changelist-filter ul {
+    padding: 10px 20px;
+}
+
+#changelist .actions {
+    background: #f8f9fa;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.results table {
+    border-radius: 8px;
+    overflow: hidden;
+}
+.results th {
+    background: #f8f9fa;
+    font-weight: 500;
+}
+
+/* 6. CHANGEFORM (FORMS, FIELDS, BUTTONS) */
+.change-form .form-row {
+    padding: 15px;
+}
+.form-row label {
+    font-weight: 500;
+}
+input[type="text"], input[type="email"], input[type="url"], input[type="password"], textarea, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 14px;
+    transition: border-color 0.3s;
+}
+input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(165, 47, 42, 0.2);
+}
+
+.submit-row {
+    background: #f8f9fa;
+    border-radius: 0 0 8px 8px;
+    padding: 20px;
+    border-top: 1px solid var(--border-color);
+}
+.submit-row input {
+    padding: 12px 25px;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: 2px solid var(--primary);
+}
+.submit-row .default {
+    background: var(--primary);
+    color: #fff;
+    border: 2px solid var(--primary);
+}
+.submit-row .default:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+.submit-row a.deletelink {
+    height: auto;
+    line-height: inherit;
+    padding: 12px 25px;
+    color: var(--primary);
+    border-radius: 5px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    background: #fff;
+    border: 2px solid var(--primary);
+}
+.submit-row a.deletelink:hover {
+    background: var(--primary-light);
+}
+
+/* 7. MISCELLANEOUS */
+.paginator {
+    background: none;
+    border-top: none;
+}
+.button, input[type="submit"], input[type="button"], .submit-row input, a.button {
+    background: var(--primary);
+    color: #fff;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.button:hover, input[type="submit"]:hover, input[type="button"]:hover {
+    background: var(--primary-dark);
+}
+.object-tools a.addlink {
+    background-color: var(--primary);
+}
+.object-tools a.addlink:hover {
+    background-color: var(--primary-dark);
+}
+
+/* Custom buttons in schedule admin */
+.add-weekday-btn, .add-date-btn {
+    background-color: var(--primary) !important;
+    color: white !important;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.add-weekday-btn:hover, .add-date-btn:hover {
+    background-color: var(--secondary) !important;
+}

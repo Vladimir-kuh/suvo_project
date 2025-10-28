@@ -1,0 +1,5 @@
+dadata
+djangorestframework
+django-extensions
+pywebpush
+django-auth-ldap

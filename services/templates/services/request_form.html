@@ -1,0 +1,330 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #F5F5F5;
+            color: #333333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: #fff;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #A52F2A;
+        }
+        
+        .header .service-title {
+            font-size: 18px;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 30px auto;
+            flex-grow: 1;
+        }
+
+        .content-wrapper {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 40px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #A52F2A;
+            padding-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        fieldset {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            background-color: #fdfdfd;
+        }
+
+        legend {
+            font-size: 22px;
+            font-weight: 700;
+            color: #A52F2A;
+            padding: 0 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #A52F2A;
+            width: auto;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="tel"],
+        .form-group input[type="datetime-local"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        .form-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #A52F2A;
+            box-shadow: 0 0 0 2px rgba(165, 47, 42, 0.2);
+        }
+
+        .form-actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: 2px solid #A52F2A;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #A52F2A;
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background: #c0392b;
+            border-color: #c0392b;
+        }
+        
+        .btn-secondary {
+            background: #fff;
+            color: #A52F2A;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f5f5;
+        }
+        
+        .errorlist {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            padding-left: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+            border-top: 1px solid #e0e0e0;
+            color: #777;
+            font-size: 14px;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Мои Документы</div>
+        <div class="service-title">Управление Заявкой</div>
+    </div>
+
+    <div class="container">
+        <div class="content-wrapper">
+            <h1>{{ title }}</h1>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                    <div style="color: red; border: 1px solid red; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+                        <strong>Пожалуйста, исправьте следующие ошибки:</strong>
+                        <ul>
+                            {% for field, errors in form.errors.items %}
+                                <li><strong>{{ field }}:</strong> {{ errors|join:", " }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                {{ form.non_field_errors }}
+
+                <fieldset>
+                    <legend>Статус и рабочий процесс</legend>
+                    <div class="form-group">
+                        {{ form.status.label_tag }}
+                        {{ form.status }}
+                        {{ form.status.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.department.label_tag }}
+                        {{ form.department }}
+                        {{ form.department.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.assigned_employee.label_tag }}
+                        {{ form.assigned_employee }}
+                        {{ form.assigned_employee.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.assigned_driver.label_tag }}
+                        {{ form.assigned_driver }}
+                        {{ form.assigned_driver.errors }}
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Основные данные заявки</legend>
+                    <div class="form-group">
+                        {{ form.applicant_name.label_tag }}
+                        {{ form.applicant_name }}
+                        {{ form.applicant_name.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.applicant_phone.label_tag }}
+                        {{ form.applicant_phone }}
+                        {{ form.applicant_phone.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.service_name.label_tag }}
+                        {{ form.service_name }}
+                        {{ form.service_name.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.service_address.label_tag }}
+                        {{ form.service_address }}
+                        {{ form.service_address.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.start_time.label_tag }}
+                        {{ form.start_time }}
+                        {{ form.start_time.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.end_time.label_tag }}
+                        {{ form.end_time }}
+                        {{ form.end_time.errors }}
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Информация об оплате</legend>
+                    <div class="form-group">
+                        {{ form.is_paid_visit.label_tag }}
+                        {{ form.is_paid_visit }}
+                        {{ form.is_paid_visit.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.benefit_type.label_tag }}
+                        {{ form.benefit_type }}
+                        {{ form.benefit_type.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.payment_date.label_tag }}
+                        {{ form.payment_date }}
+                        {{ form.payment_date.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.payment_details.label_tag }}
+                        {{ form.payment_details }}
+                        {{ form.payment_details.errors }}
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Прочие сведения</legend>
+                    <div class="form-group">
+                        {{ form.need_car.label_tag }}
+                        {{ form.need_car }}
+                        {{ form.need_car.errors }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.comments.label_tag }}
+                        {{ form.comments }}
+                        {{ form.comments.errors }}
+                    </div>
+                </fieldset>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <a href="{% url 'request_list' %}" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        © Все права защищены. Центры госуслуг "Мои Документы".
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.6/jquery.inputmask.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Инициализация Select2
+            $('.select-with-search').select2();
+
+            // Инициализация маски для поля телефона
+            // Django добавляет id="id_имя_поля" к инпутам
+            $('#id_applicant_phone').inputmask('+7 (999) 999-99-99');
+        });
+    </script>
+</body>
+</html>

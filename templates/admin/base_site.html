@@ -1,0 +1,114 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/admin_custom.css' %}">
+{% endblock %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">Центр Мои Документы</a></h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block extrajs %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Убедимся, что мы в браузере, где это поддерживается
+    if ('serviceWorker' in navigator && 'PushManager' in window) {
+        console.log('Service Worker and Push is supported');
+
+        navigator.serviceWorker.register("{% static 'js/service-worker.js' %}")
+        .then(function(swReg) {
+            console.log('Service Worker is registered', swReg);
+            initialiseUI(swReg);
+        })
+        .catch(function(error) {
+            console.error('Service Worker Error', error);
+        });
+    } else {
+        console.warn('Push messaging is not supported');
+    }
+});
+
+function initialiseUI(swReg) {
+    swReg.pushManager.getSubscription()
+    .then(function(subscription) {
+        if (subscription === null) {
+            console.log('User is NOT subscribed.');
+            // В реальном приложении здесь лучше показать кнопку "Включить уведомления"
+            // Для демонстрации подписываем пользователя сразу
+            subscribeUser(swReg);
+        } else {
+            console.log('User IS subscribed.');
+            // Можно периодически отправлять подписку на сервер для синхронизации
+            updateSubscriptionOnServer(subscription);
+        }
+    });
+}
+
+function subscribeUser(swReg) {
+    fetch("{% url 'notifications:vapid_key' %}")
+    .then(response => response.json())
+    .then(data => {
+        const applicationServerKey = urlB64ToUint8Array(data.public_key);
+        swReg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: applicationServerKey
+        })
+        .then(function(subscription) {
+            console.log('User is subscribed:', subscription);
+            updateSubscriptionOnServer(subscription);
+        })
+        .catch(function(err) {
+            // Частая ошибка - пользователь заблокировал уведомления
+            console.log('Failed to subscribe the user: ', err);
+        });
+    });
+}
+
+function updateSubscriptionOnServer(subscription) {
+    // В этом запросе нужно как-то идентифицировать пользователя.
+    // Пока что view на бэкенде сохраняет подписку для первого попавшегося пользователя.
+    fetch("{% url 'notifications:subscribe' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            'subscription': subscription
+        })
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.json();
+        }
+        throw new Error('Failed to update subscription on server.');
+    })
+    .then(data => console.log('Subscription updated on server:', data))
+    .catch(err => console.error('Error updating subscription:', err));
+}
+
+// Эта функция нужна для конвертации VAPID ключа из base64 в Uint8Array
+function urlB64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding)
+        .replace(/\-/g, '+')
+        .replace(/_/g, '/');
+
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+}
+</script>
+{% endblock %}

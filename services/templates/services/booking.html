@@ -1,0 +1,1006 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бронирование выездного обслуживания - Мои Документы</title>
+    <script src="{% static 'js/address_autocomplete.js' %}"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #F5F5F5;
+            color: #333333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: #fff;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #A52F2A;
+        }
+        
+        .header .service-title {
+            font-size: 18px;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 960px;
+            margin: 30px auto;
+            flex-grow: 1;
+        }
+
+        .booking-wrapper {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+        }
+
+        .booking-steps {
+            flex-grow: 1;
+            padding: 40px;
+        }
+
+        .sticky-summary {
+            width: 320px;
+            background: #fdfdfd;
+            padding: 40px;
+            border-left: 1px solid #e0e0e0;
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+
+        h1, h2, h3 {
+            color: #333;
+            margin-top: 0;
+        }
+        
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #A52F2A;
+            padding-bottom: 10px;
+        }
+        
+        h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #A52F2A;
+        }
+
+        .step-indicator {
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .step-indicator .step {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+        }
+        
+        .step-indicator .step-number {
+            width: 36px;
+            height: 36px;
+            line-height: 36px;
+            border-radius: 50%;
+            background: #ccc;
+            color: #fff;
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+            transition: background-color 0.3s;
+        }
+        
+        .step-indicator .step-line {
+            flex-grow: 1;
+            height: 2px;
+            background-color: #ccc;
+            transition: background-color 0.3s;
+        }
+        
+        .step-indicator .step:last-child .step-line {
+            display: none;
+        }
+
+        .step-indicator .step.active .step-number,
+        .step-indicator .step.completed .step-number {
+            background: #A52F2A;
+        }
+        
+        .step-indicator .step.completed .step-line {
+            background: #A52F2A;
+        }
+
+        .step-content {
+            border: none;
+            padding: 0;
+            min-height: 300px;
+        }
+
+        .navigation-buttons {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .navigation-buttons button {
+            padding: 12px 25px;
+            border: 2px solid #A52F2A;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .navigation-buttons .prev {
+            background: #fff;
+            color: #A52F2A;
+        }
+
+        .navigation-buttons .prev:hover {
+            background: #f5f5f5;
+        }
+
+        .navigation-buttons .next {
+            background: #A52F2A;
+            color: #fff;
+        }
+
+
+        .navigation-buttons .next:hover {
+            background: #c0392b;
+            border-color: #c0392b;
+        }
+
+        .summary-item {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .summary-item:last-child { border-bottom: none; }
+        .summary-item strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .summary-item span { color: #333; font-weight: 400; font-size: 16px; }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="tel"],
+        .form-group input[type="email"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #A52F2A;
+            box-shadow: 0 0 0 2px rgba(165, 47, 42, 0.2);
+        }
+
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        
+        .form-group input[type="radio"] {
+            margin-right: 8px;
+        }
+        
+        .form-group div {
+            margin-bottom: 5px;
+        }
+
+        /* Calendar styles */
+        .calendar-container { display: flex; justify-content: space-between; margin-top: 20px; }
+        .calendar { width: 48%; }
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .calendar-header button { background: none; border: none; font-size: 20px; cursor: pointer; color: #A52F2A; }
+        .calendar-header h3 { font-size: 18px; margin: 0; color: #333; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 5px; }
+        .calendar-grid div { padding: 10px 0; border-radius: 5px; }
+        .calendar-grid .day-name { font-weight: 700; color: #555; }
+        .calendar-grid .day { cursor: pointer; transition: background-color 0.2s; }
+        .calendar-grid .day:hover:not(.disabled):not(.selected) { background-color: #ffebee; }
+        .calendar-grid .day.disabled { color: #ccc; cursor: not-allowed; background-color: #f9f9f9; }
+        .calendar-grid .day.selected { background-color: #A52F2A; color: #fff; font-weight: 700; }
+        .calendar-grid .day.today { border: 2px solid #A52F2A; }
+
+        .time-slots { margin-top: 30px; }
+        .time-slots button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: 1px solid #A52F2A;
+            background: #fff;
+            color: #A52F2A;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .time-slots button.selected { background: #A52F2A; color: #fff; }
+        .time-slots button:hover:not(.selected) { background: #ffebee; }
+        .time-slots button.disabled { border-color: #ccc; color: #ccc; cursor: not-allowed; background: #f8f9fa; }
+        
+        .confirmation-summary div { margin-bottom: 15px; font-size: 16px; }
+        .confirmation-summary strong { font-weight: 500; color: #555; margin-right: 10px;}
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+            border-top: 1px solid #e0e0e0;
+            color: #777;
+            font-size: 14px;
+            margin-top: auto;
+        }
+
+        /* Toggle Switch styles */
+        .switch-field {
+            display: flex;
+            overflow: hidden;
+            border-radius: 5px;
+            border: 1px solid #A52F2A;
+            width: fit-content;
+        }
+        .switch-field input {
+            position: absolute !important;
+            clip: rect(0, 0, 0, 0);
+            height: 1px;
+            width: 1px;
+            border: 0;
+            overflow: hidden;
+        }
+        .switch-field label {
+            background-color: #ffffff;
+            color: #A52F2A;
+            font-size: 14px;
+            line-height: 1;
+            text-align: center;
+            padding: 10px 16px;
+            margin-bottom: 0;
+            border-right: 1px solid #A52F2A;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .switch-field label:last-of-type {
+            border-right: 0;
+        }
+        .switch-field input:checked + label {
+            background-color: #A52F2A;
+            color: #ffffff;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Мои Документы</div>
+        <div class="service-title">Выездное обслуживание</div>
+    </div>
+
+    <div class="container">
+        <div class="booking-wrapper">
+            <div class="booking-steps">
+                <div class="step-indicator">
+                    <div class="step" id="step1-indicator">
+                        <div class="step-number">1</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step" id="step2-indicator">
+                        <div class="step-number">2</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step" id="step3-indicator">
+                        <div class="step-number">3</div>
+                        <div class="step-line"></div>
+                    </div>
+                    <div class="step" id="step4-indicator">
+                        <div class="step-number">4</div>
+                    </div>
+                </div>
+
+                <div id="step1" class="step-content">
+                    <h2>Шаг 1: Адрес выезда</h2>
+                    <div class="form-group">
+                        <label for="address-input">Укажите адрес для выездного обслуживания</label>
+                        <input type="text" id="address-input" class="address-autocomplete" data-autocomplete-url="/api/address-autocomplete/" placeholder="Начните вводить город, улицу, дом...">
+                        <input type="hidden" id="fias-address-id" class="address-fias-id">
+                    </div>
+                </div>
+
+                <div id="step2" class="step-content" style="display:none;">
+                    <h2>Шаг 2: Выбор даты и времени</h2>
+                    <div class="form-group">
+                        <label for="department-select">Обслуживающее подразделение</label>
+                        <select id="department-select">
+                            <option value="">Определяется по адресу...</option>
+                            {% for department in departments %}
+                                <option value="{{ department.id }}" data-name="{{ department.name }}">{{ department.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="calendar-container" id="calendar-widget">
+                        <!-- Calendars will be rendered here by JS -->
+                    </div>
+                    <div class="time-slots" id="slots-container">
+                        <!-- Time slots will be rendered here by JS -->
+                    </div>
+                    <input type="hidden" id="selected-date">
+                    <input type="hidden" id="selected-time">
+                </div>
+
+                <div id="step3" class="step-content" style="display:none;">
+                    <h2>Шаг 3: Данные об услуге и заявителе</h2>
+                    <div class="form-group">
+                        <label for="applicant-fio">ФИО заявителя</label>
+                        <input type="text" id="applicant-fio" placeholder="Иванов Иван Иванович" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="applicant-phone">Контактный телефон</label>
+                        <input type="tel" id="applicant-phone" placeholder="+7 (XXX) XXX-XX-XX" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="service-name">Наименование услуги</label>
+                        <input type="text" id="service-name" placeholder="Введите наименование услуги" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Тип выезда</label>
+                        <div class="switch-field">
+                            <input type="radio" id="paid-visit" name="visit-type" value="paid" checked>
+                            <label for="paid-visit">Платный</label>
+                            <input type="radio" id="free-visit" name="visit-type" value="free">
+                            <label for="free-visit">Бесплатный</label>
+                        </div>
+                    </div>
+                    <div class="form-group" id="benefit-type-group" style="display: none;">
+                        <label for="benefit-type-select">Тип льготы</label>
+                        <select id="benefit-type-select">
+                            <option value="">Выберите тип льготы</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="applicant-comments">Дополнительные комментарии</label>
+                        <textarea id="applicant-comments" rows="3" placeholder="Укажите детали, если необходимо"></textarea>
+                    </div>
+                </div>
+
+                <div id="step4" class="step-content" style="display:none;">
+                    <h2>Шаг 4: Подтверждение записи</h2>
+                    <div class="confirmation-summary">
+                        <p>Пожалуйста, проверьте введённые данные. После подтверждения изменить их будет невозможно.</p>
+                        <div><strong>Подразделение:</strong> <span id="confirm-department"></span></div>
+                        <div><strong>Адрес выезда:</strong> <span id="confirm-address"></span></div>
+                        <div><strong>Дата и время:</strong> <span id="confirm-datetime"></span></div>
+                        <div><strong>Услуга:</strong> <span id="confirm-service-name"></span></div>
+                        <div><strong>Тип выезда:</strong> <span id="confirm-visit-type"></span></div>
+                        <div id="confirm-benefit-type-wrapper" style="display:none;"><strong>Льгота:</strong> <span id="confirm-benefit-type"></span></div>
+                        <div><strong>Заявитель:</strong> <span id="confirm-applicant-fio"></span></div>
+                        <div><strong>Телефон:</strong> <span id="confirm-applicant-phone"></span></div>
+                        <div><strong>Комментарии:</strong> <span id="confirm-applicant-comments"></span></div>
+                    </div>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button class="prev" id="prev-step" style="display:none;">Назад</button>
+                    <button class="next" id="next-step">Далее</button>
+                </div>
+            </div>
+
+            <div class="sticky-summary">
+                <h3>Детали записи</h3>
+                <div class="summary-item">
+                    <strong>Адрес выезда:</strong>
+                    <span id="summary-address">Не указан</span>
+                </div>
+                <div class="summary-item">
+                    <strong>Подразделение:</strong>
+                    <span id="summary-department">Не выбрано</span>
+                </div>
+                <div class="summary-item">
+                    <strong>Дата и время:</strong>
+                    <span id="summary-datetime">Не выбраны</span>
+                </div>
+                 <div class="summary-item">
+                    <strong>Заявитель:</strong>
+                    <span id="summary-applicant-fio">Не указан</span>
+                </div>
+                <div class="summary-item">
+                    <strong>Телефон:</strong>
+                    <span id="summary-applicant-phone">Не указан</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        © Все права защищены. Центры госуслуг "Мои Документы".
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const bookingApp = {
+                // --- STATE ---
+                state: {
+                    currentStep: 1,
+                    totalSteps: 4,
+                    bookingData: {
+                        departmentId: '',
+                        departmentName: '',
+                        address: '',
+                        fiasId: null,
+                        date: '',
+                        time: '',
+                        serviceName: '',
+                        applicantFio: '',
+                        applicantPhone: '',
+                        applicantComments: '',
+                        isPaidVisit: true,
+                        benefitTypeId: null,
+                    },
+                    benefitTypes: [],
+                    calendar: {
+                        currentMonth: new Date().getMonth(),
+                        currentYear: new Date().getFullYear(),
+                    },
+                },
+
+                // --- CACHED DATA ---
+                cache: {
+                    availableDates: {}
+                },
+
+                // --- DOM ELEMENTS ---
+                elements: {
+                    stepIndicator: (i) => document.querySelector(`#step${i}-indicator .step-number`),
+                    stepLine: (i) => document.querySelector(`#step${i}-indicator .step-line`),
+                    allStepIndicators: document.querySelectorAll('.step-indicator .step'),
+                    stepContent: (i) => document.getElementById(`step${i}`),
+                    allStepContents: document.querySelectorAll('.step-content'),
+                    nextButton: document.getElementById('next-step'),
+                    prevButton: document.getElementById('prev-step'),
+                    departmentSelect: document.getElementById('department-select'),
+                    addressInput: document.getElementById('address-input'),
+                    fiasAddressIdInput: document.getElementById('fias-address-id'),
+                    serviceNameInput: document.getElementById('service-name'),
+                    applicantFioInput: document.getElementById('applicant-fio'),
+                    applicantPhoneInput: document.getElementById('applicant-phone'),
+                    applicantCommentsInput: document.getElementById('applicant-comments'),
+                    benefitTypeSelect: document.getElementById('benefit-type-select'),
+                    benefitTypeGroup: document.getElementById('benefit-type-group'),
+                    calendarWidget: document.getElementById('calendar-widget'),
+                    slotsContainer: document.getElementById('slots-container'),
+                    summary: {
+                        department: document.getElementById('summary-department'),
+                        address: document.getElementById('summary-address'),
+                        datetime: document.getElementById('summary-datetime'),
+                        applicantFio: document.getElementById('summary-applicant-fio'),
+                        applicantPhone: document.getElementById('summary-applicant-phone'),
+                    },
+                    confirmation: {
+                        department: document.getElementById('confirm-department'),
+                        address: document.getElementById('confirm-address'),
+                        datetime: document.getElementById('confirm-datetime'),
+                        serviceName: document.getElementById('confirm-service-name'),
+                        visitType: document.getElementById('confirm-visit-type'),
+                        benefitTypeWrapper: document.getElementById('confirm-benefit-type-wrapper'),
+                        benefitType: document.getElementById('confirm-benefit-type'),
+                        applicantFio: document.getElementById('confirm-applicant-fio'),
+                        applicantPhone: document.getElementById('confirm-applicant-phone'),
+                        applicantComments: document.getElementById('confirm-applicant-comments'),
+                    }
+                },
+
+                // --- CONSTANTS ---
+                constants: {
+                    monthNames: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"],
+                    dayNames: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+                },
+
+                // --- INITIALIZATION ---
+                init: function() {
+                    this.bindEvents = this.bindEvents.bind(this);
+                    this.showStep = this.showStep.bind(this);
+                    this.handleNextStep = this.handleNextStep.bind(this);
+                    this.handlePrevStep = this.handlePrevStep.bind(this);
+                    this.validateStep = this.validateStep.bind(this);
+                    this.submitBooking = this.submitBooking.bind(this);
+                    this.updateStateFromInput = this.updateStateFromInput.bind(this);
+                    this.updateSummary = this.updateSummary.bind(this);
+                    this.fetchAvailableDates = this.fetchAvailableDates.bind(this);
+                    this.renderCalendars = this.renderCalendars.bind(this);
+                    this.createCalendar = this.createCalendar.bind(this);
+                    this.selectDate = this.selectDate.bind(this);
+                    this.renderTimeSlotsForDate = this.renderTimeSlotsForDate.bind(this);
+                    this.selectTime = this.selectTime.bind(this);
+                    this.fetchDepartmentForAddress = this.fetchDepartmentForAddress.bind(this);
+                    this.fetchBenefitTypes = this.fetchBenefitTypes.bind(this);
+                    this.populateBenefitTypes = this.populateBenefitTypes.bind(this);
+                    this.maskPhone = this.maskPhone.bind(this);
+
+                    this.bindEvents();
+                    this.showStep(this.state.currentStep);
+                    new AddressAutocomplete(this.elements.addressInput);
+                    this.fetchBenefitTypes();
+                },
+
+                // --- EVENT BINDING ---
+                bindEvents() {
+                    this.elements.nextButton.addEventListener('click', this.handleNextStep);
+                    this.elements.prevButton.addEventListener('click', this.handlePrevStep);
+                    
+                    const inputs = [
+                        'departmentSelect', 'addressInput', 'fiasAddressIdInput', 'serviceNameInput',
+                        'applicantFioInput', 'applicantPhoneInput', 'applicantCommentsInput', 'benefitTypeSelect'
+                    ];
+                    inputs.forEach(id => {
+                        if (this.elements[id]) {
+                            this.elements[id].addEventListener('input', this.updateStateFromInput);
+                        }
+                    });
+
+                    this.elements.applicantPhoneInput.addEventListener('input', this.maskPhone);
+
+                    document.querySelectorAll('input[name="visit-type"]').forEach(radio => {
+                        radio.addEventListener('change', (e) => {
+                            this.state.bookingData.isPaidVisit = e.target.value === 'paid';
+                            this.elements.benefitTypeGroup.style.display = this.state.bookingData.isPaidVisit ? 'none' : 'block';
+                            if (this.state.bookingData.isPaidVisit) {
+                                this.state.bookingData.benefitTypeId = null;
+                                this.elements.benefitTypeSelect.value = '';
+                            }
+                            this.updateSummary();
+                        });
+                    });
+                },
+                
+                maskPhone(event) {
+                    let value = event.target.value.replace(/\D/g, '');
+                    let formattedValue = '';
+                    if (value.length > 0) {
+                        formattedValue = '+';
+                        if (value.length > 1) {
+                            formattedValue += value.substring(0, 1) + ' (' + value.substring(1, 4);
+                        } else {
+                            formattedValue += value;
+                        }
+                        if (value.length > 4) {
+                            formattedValue += ') ' + value.substring(4, 7);
+                        }
+                        if (value.length > 7) {
+                            formattedValue += '-' + value.substring(7, 9);
+                        }
+                        if (value.length > 9) {
+                            formattedValue += '-' + value.substring(9, 11);
+                        }
+                    }
+                    event.target.value = formattedValue;
+                },
+
+                // --- STATE MANAGEMENT ---
+                updateStateFromInput(event) {
+                    const { id, value, selectedIndex, options } = event.target;
+                    const data = this.state.bookingData;
+
+                    switch (id) {
+                        case 'department-select':
+                            data.departmentId = value;
+                            data.departmentName = options[selectedIndex]?.dataset.name || '';
+                            this.fetchAvailableDates(); // Загружаем календарь при ручном выборе
+                            break;
+                        case 'address-input': data.address = value; break;
+                        case 'fias-address-id': data.fiasId = value; break;
+                        case 'service-name': data.serviceName = value; break;
+                        case 'applicant-fio': data.applicantFio = value; break;
+                        case 'applicant-phone': data.applicantPhone = value; break;
+                        case 'applicant-comments': data.applicantComments = value; break;
+                        case 'benefit-type-select': data.benefitTypeId = value; break;
+                    }
+                    this.updateSummary();
+                },
+
+                // --- UI UPDATES ---
+                updateSummary() {
+                    const data = this.state.bookingData;
+                    const { summary, confirmation } = this.elements;
+
+                    summary.address.innerText = data.address || 'Не указан';
+                    summary.department.innerText = data.departmentName || 'Не выбрано';
+                    summary.applicantFio.innerText = data.applicantFio || 'Не указан';
+                    summary.applicantPhone.innerText = data.applicantPhone || 'Не указан';
+                    
+                    if (data.date && data.time) {
+                        const date = new Date(data.date + 'T00:00:00').toLocaleDateString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' });
+                        summary.datetime.innerText = `${date}, ${data.time}`;
+                    } else {
+                        summary.datetime.innerText = 'Не выбраны';
+                    }
+
+                    // Confirmation Step
+                    confirmation.department.innerText = data.departmentName;
+                    confirmation.address.innerText = data.address;
+                    confirmation.datetime.innerText = summary.datetime.innerText;
+                    confirmation.serviceName.innerText = data.serviceName;
+                    confirmation.applicantFio.innerText = data.applicantFio;
+                    confirmation.applicantPhone.innerText = data.applicantPhone;
+                    confirmation.applicantComments.innerText = data.applicantComments || 'Нет';
+                    
+                    confirmation.visitType.innerText = data.isPaidVisit ? 'Платный' : 'Бесплатный';
+                    if (!data.isPaidVisit && data.benefitTypeId) {
+                        const benefit = this.state.benefitTypes.find(b => b.id == data.benefitTypeId);
+                        confirmation.benefitType.innerText = benefit ? benefit.name : 'Не выбрана';
+                        confirmation.benefitTypeWrapper.style.display = 'block';
+                    } else {
+                        confirmation.benefitTypeWrapper.style.display = 'none';
+                    }
+                },
+
+                // --- STEP NAVIGATION ---
+                showStep(step) {
+                    this.state.currentStep = step;
+                    this.elements.allStepContents.forEach(content => content.style.display = 'none');
+                    this.elements.stepContent(step).style.display = 'block';
+
+                    this.elements.allStepIndicators.forEach((stepEl, index) => {
+                        stepEl.classList.remove('active', 'completed');
+                        if (index + 1 < step) {
+                            stepEl.classList.add('completed');
+                        } else if (index + 1 === step) {
+                            stepEl.classList.add('active');
+                        }
+                    });
+
+                    this.elements.prevButton.style.display = (step === 1) ? 'none' : 'inline-block';
+                    this.elements.nextButton.innerText = (step === this.state.totalSteps) ? 'Подтвердить запись' : 'Далее';
+                    
+                    if (step === 2 && this.state.bookingData.departmentId) {
+                        this.fetchAvailableDates();
+                    }
+                    if (step === 4) {
+                        this.updateSummary();
+                    }
+                },
+
+                async handleNextStep() {
+                    const isValid = await this.validateStep(this.state.currentStep);
+                    if (isValid) {
+                        if (this.state.currentStep < this.state.totalSteps) {
+                            this.showStep(this.state.currentStep + 1);
+                        } else {
+                            this.submitBooking();
+                        }
+                    }
+                },
+
+                handlePrevStep() {
+                    if (this.state.currentStep > 1) {
+                        this.showStep(this.state.currentStep - 1);
+                    }
+                },
+
+                // --- VALIDATION ---
+                async validateStep(step) {
+                    const data = this.state.bookingData;
+                    switch (step) {
+                        case 1:
+                            if (!this.elements.fiasAddressIdInput.value) {
+                                alert('Пожалуйста, выберите адрес из выпадающего списка.');
+                                return false;
+                            }
+                            this.state.bookingData.fiasId = this.elements.fiasAddressIdInput.value;
+                            
+                            const fetchResult = await this.fetchDepartmentForAddress();
+
+                            if (fetchResult === 'continue_anyway') {
+                                const userChoice = confirm("Для указанного адреса не найдено обслуживающего подразделения. Вы можете выбрать подразделение вручную на следующем шаге.\n\nПродолжить?");
+                                if (userChoice) {
+                                    return true; // Разрешаем переход дальше
+                                } else {
+                                    return false; // Остаемся на шаге 1
+                                }
+                            }
+
+                            if (!data.departmentId) {
+                                // Это для других ошибок, не связанных с "не найдено"
+                                alert('Не удалось определить подразделение для данного адреса. Пожалуйста, попробуйте другой адрес или выберите подразделение вручную на следующем шаге.');
+                                return false;
+                            }
+                            break;
+                        case 2:
+                            if (!data.date || !data.time) {
+                                alert('Пожалуйста, выберите дату и время.');
+                                return false;
+                            }
+                            break;
+                        case 3:
+                            if (!data.serviceName || !data.applicantFio || !data.applicantPhone) {
+                                alert('Пожалуйста, заполните все обязательные поля: Наименование услуги, ФИО и Телефон.');
+                                return false;
+                            }
+                            if (!data.isPaidVisit && !data.benefitTypeId) {
+                                alert('Пожалуйста, выберите тип льготы для бесплатного выезда.');
+                                return false;
+                            }
+                            break;
+                    }
+                    return true;
+                },
+
+                // --- SUBMISSION ---
+                async submitBooking() {
+                    const payload = {
+                        applicant_name: this.state.bookingData.applicantFio,
+                        applicant_phone: this.state.bookingData.applicantPhone,
+                        service_name: this.state.bookingData.serviceName,
+                        department_id: this.state.bookingData.departmentId,
+                        fias_id: this.state.bookingData.fiasId,
+                        is_paid_visit: this.state.bookingData.isPaidVisit,
+                        benefit_type: this.state.bookingData.isPaidVisit ? null : this.state.bookingData.benefitTypeId,
+                        comments: this.state.bookingData.applicantComments,
+                        booking_date: this.state.bookingData.date,
+                        booking_time: this.state.bookingData.time,
+                    };
+
+                    try {
+                        const response = await fetch('/api/create-request/', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCookie('csrftoken') },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (response.ok) {
+                            try {
+                                const data = await response.json();
+                                alert('Ваша заявка №' + data.id + ' успешно создана!');
+                                window.location.reload();
+                            } catch (e) {
+                                // Если JSON пустой, но статус ОК (например, 201 или 204), считаем успехом
+                                alert('Ваша заявка успешно создана!');
+                                window.location.reload();
+                            }
+                        } else {
+                            const data = await response.json();
+                            alert('Ошибка при создании заявки:\n' + this.formatErrors(data));
+                        }
+                    } catch (error) {
+                        console.error('Submit booking error:', error);
+                        alert('Произошла ошибка сети. Пожалуйста, попробуйте позже.');
+                    }
+                },
+
+                getCookie(name) {
+                    let cookieValue = null;
+                    if (document.cookie && document.cookie !== '') {
+                        const cookies = document.cookie.split(';');
+                        for (let i = 0; i < cookies.length; i++) {
+                            const cookie = cookies[i].trim();
+                            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                                break;
+                            }
+                        }
+                    }
+                    return cookieValue;
+                },
+                
+                formatErrors(errors) {
+                    return Object.entries(errors).map(([key, value]) => `${key}: ${value.join('; ')}`).join('\n');
+                },
+                
+                // --- CALENDAR & SLOTS ---
+                async fetchAvailableDates() {
+                    const { departmentId } = this.state.bookingData;
+                    if (!departmentId) {
+                        this.elements.calendarWidget.innerHTML = 'Сначала должен быть определен отдел.';
+                        return;
+                    }
+                    this.elements.calendarWidget.innerHTML = 'Загрузка доступных дат...';
+                    this.elements.slotsContainer.innerHTML = '';
+                    
+                    const startDate = new Date().toISOString().split('T')[0];
+                    const endDate = new Date(new Date().setMonth(new Date().getMonth() + 2)).toISOString().split('T')[0];
+                    const url = `/api/available-dates/?department_id=${departmentId}&start_date=${startDate}&end_date=${endDate}&duration=60`;
+                    
+                    try {
+                        const response = await fetch(url);
+                        if (!response.ok) throw new Error('Network response was not ok');
+                        this.cache.availableDates = await response.json();
+                    } catch (error) {
+                        console.error('Error fetching available dates:', error);
+                        this.cache.availableDates = {};
+                    } finally {
+                        this.renderCalendars();
+                    }
+                },
+
+                renderCalendars() {
+                    this.elements.calendarWidget.innerHTML = '';
+                    const { currentMonth, currentYear } = this.state.calendar;
+                    this.elements.calendarWidget.appendChild(this.createCalendar(currentMonth, currentYear));
+                    const nextMonth = (currentMonth + 1) % 12;
+                    const nextYear = currentMonth === 11 ? currentYear + 1 : currentYear;
+                    this.elements.calendarWidget.appendChild(this.createCalendar(nextMonth, nextYear));
+                },
+
+                createCalendar(month, year) {
+                    const calendarDiv = document.createElement('div');
+                    calendarDiv.className = 'calendar';
+                    const header = document.createElement('div');
+                    header.className = 'calendar-header';
+                    header.innerHTML = `<h3>${bookingApp.constants.monthNames[month]} ${year}</h3>`;
+                    calendarDiv.appendChild(header);
+
+                    const grid = document.createElement('div');
+                    grid.className = 'calendar-grid';
+                    bookingApp.constants.dayNames.forEach(day => grid.innerHTML += `<div class="day-name">${day}</div>`);
+
+                    const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
+                    for (let i = 0; i < firstDayIndex; i++) grid.appendChild(document.createElement('div'));
+
+                    const daysInMonth = new Date(year, month + 1, 0).getDate();
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+
+                    for (let i = 1; i <= daysInMonth; i++) {
+                        const dayDiv = document.createElement('div');
+                        dayDiv.className = 'day';
+                        dayDiv.innerText = i;
+                        const currentDate = new Date(Date.UTC(year, month, i));
+                        const dateString = currentDate.toISOString().split('T')[0];
+                        
+                        const isAvailable = this.cache.availableDates[dateString]?.length > 0;
+                        if (currentDate < today || !isAvailable) {
+                            dayDiv.classList.add('disabled');
+                        } else {
+                            dayDiv.dataset.date = dateString;
+                            dayDiv.addEventListener('click', () => this.selectDate(currentDate, dayDiv));
+                        }
+
+                        if (currentDate.getTime() === today.getTime()) dayDiv.classList.add('today');
+                        if (this.state.bookingData.date === dateString) dayDiv.classList.add('selected');
+                        
+                        grid.appendChild(dayDiv);
+                    }
+                    calendarDiv.appendChild(grid);
+                    return calendarDiv;
+                },
+
+                selectDate(date, dayDiv) {
+                    document.querySelectorAll('.calendar-grid .day.selected').forEach(day => day.classList.remove('selected'));
+                    dayDiv.classList.add('selected');
+                    this.state.bookingData.date = date.toISOString().split('T')[0];
+                    this.state.bookingData.time = '';
+                    this.renderTimeSlotsForDate(this.state.bookingData.date);
+                    this.updateSummary();
+                },
+
+                renderTimeSlotsForDate(dateString) {
+                    const slots = this.cache.availableDates[dateString] || [];
+                    this.elements.slotsContainer.innerHTML = '';
+                    if (slots.length > 0) {
+                        slots.forEach(slot => {
+                            const button = document.createElement('button');
+                            button.innerText = slot.start_time;
+                            button.dataset.time = slot.start_time;
+                            if (this.state.bookingData.time === slot.start_time) button.classList.add('selected');
+                            button.addEventListener('click', () => this.selectTime(slot.start_time, button));
+                            this.elements.slotsContainer.appendChild(button);
+                        });
+                    } else {
+                        this.elements.slotsContainer.innerText = 'Нет доступных слотов.';
+                    }
+                },
+
+                selectTime(time, button) {
+                    document.querySelectorAll('.time-slots button.selected').forEach(btn => btn.classList.remove('selected'));
+                    button.classList.add('selected');
+                    this.state.bookingData.time = time;
+                    this.updateSummary();
+                },
+
+                // --- DEPARTMENT ASSIGNMENT ---
+                async fetchDepartmentForAddress() {
+                    if (!this.state.bookingData.fiasId) return null;
+                    try {
+                        const response = await fetch('/api/department-by-address/', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.getCookie('csrftoken') },
+                            body: JSON.stringify({ fias_id: this.state.bookingData.fiasId })
+                        });
+                        const data = await response.json();
+                        if (response.ok && data.department_id) {
+                            this.state.bookingData.departmentId = data.department_id;
+                            this.state.bookingData.departmentName = data.department_name;
+                            this.elements.departmentSelect.value = data.department_id;
+                            this.updateSummary();
+                            return 'success';
+                        } else {
+                            this.state.bookingData.departmentId = '';
+                            this.state.bookingData.departmentName = '';
+                            this.elements.departmentSelect.value = '';
+                            this.updateSummary();
+                            if (data.error && data.error.includes('Ни один департамент не обслуживает')) {
+                                return 'continue_anyway';
+                            }
+                            alert(data.error || 'Подразделение не найдено.');
+                            return 'error';
+                        }
+                    } catch (error) {
+                        alert('Ошибка при определении подразделения.');
+                        return 'error';
+                    }
+                },
+
+                // --- BENEFIT TYPES ---
+                async fetchBenefitTypes() {
+                    try {
+                        const response = await fetch('/api/benefit-types/');
+                        if (!response.ok) throw new Error('Network response was not ok');
+                        this.state.benefitTypes = await response.json();
+                        this.populateBenefitTypes();
+                    } catch (error) {
+                        console.error('Error fetching benefit types:', error);
+                    }
+                },
+
+                populateBenefitTypes() {
+                    const select = this.elements.benefitTypeSelect;
+                    select.innerHTML = '<option value="">Выберите тип льготы</option>';
+                    this.state.benefitTypes.forEach(benefit => {
+                        const option = document.createElement('option');
+                        option.value = benefit.id;
+                        option.textContent = benefit.name;
+                        select.appendChild(option);
+                    });
+                },
+            };
+
+            bookingApp.init();
+        });
+    </script>
+</body>
+</html>

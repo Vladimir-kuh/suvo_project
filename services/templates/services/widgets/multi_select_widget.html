@@ -1,0 +1,42 @@
+{% load static %}
+<div class="multi-select-widget" data-target-select-id="{{ widget.attrs.id }}">
+    <input type="text" class="msw-search" placeholder="Поиск подразделений...">
+    <div class="msw-controls">
+        <div class="msw-actions">
+            <button type="button" class="msw-select-all">Выбрать все</button>
+            <button type="button" class="msw-clear-all">Очистить</button>
+        </div>
+        <div class="msw-count"></div>
+    </div>
+    <div class="msw-selected-pills"></div>
+    <div class="msw-options">
+        {% for group_name, group_choices, group_index in widget.optgroups %}
+            {% for option in group_choices %}
+                <div class="msw-option {% if option.selected %}selected{% endif %}" data-value="{{ option.value }}">
+                    {{ option.label }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+</div>
+<select name="{{ widget.name }}" {% for key, value in widget.attrs.items %}{% if value is not True %}{{ key }}="{{ value }}"{% endif %}{% endfor %} multiple hidden>
+    {% for group_name, group_choices, group_index in widget.optgroups %}
+        {% for option in group_choices %}
+            <option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>{{ option.label }}</option>
+        {% endfor %}
+    {% endfor %}
+</select>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const widgetElement = document.querySelector('.multi-select-widget[data-target-select-id="{{ widget.attrs.id }}"]');
+        const hiddenSelectElement = document.querySelector('select[name="{{ widget.name }}"][hidden]');
+        
+        if (widgetElement && hiddenSelectElement && !widgetElement.classList.contains('msw-initialized')) {
+            widgetElement.classList.add('msw-initialized');
+            if (typeof initializeMultiSelectWidget === 'function') {
+                initializeMultiSelectWidget(widgetElement, hiddenSelectElement);
+            }
+        }
+    });
+</script>
